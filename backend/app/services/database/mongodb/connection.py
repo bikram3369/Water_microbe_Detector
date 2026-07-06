@@ -1,8 +1,8 @@
 from typing import List, Dict, Any, Optional
 from motor.motor_asyncio import AsyncIOMotorClient
 from bson import ObjectId
-from backend.app.services.database.base import BaseDatabase
-from backend.app.config.settings import settings
+from app.services.database.base import BaseDatabase
+from app.config.settings import settings
 
 class MongoDBProvider(BaseDatabase):
     def __init__(self):

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from typing import List
 from datetime import datetime, timedelta
-from backend.app.schemas.report import ReportResponse
-from backend.app.services.database import BaseDatabase, get_db
+from app.schemas.report import ReportResponse
+from app.services.database import BaseDatabase, get_db
 
 router = APIRouter()
 

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
-from backend.app.schemas.user import UserResponse
-from backend.app.security.auth import get_current_user
+from app.schemas.user import UserResponse
+from app.security.auth import get_current_user
 
 router = APIRouter()
 

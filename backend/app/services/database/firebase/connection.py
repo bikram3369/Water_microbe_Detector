@@ -2,8 +2,8 @@ import os
 import firebase_admin
 from firebase_admin import credentials, firestore
 from typing import List, Dict, Any, Optional
-from backend.app.services.database.base import BaseDatabase
-from backend.app.config.settings import settings
+from app.services.database.base import BaseDatabase
+from app.config.settings import settings
 
 class FirebaseProvider(BaseDatabase):
     def __init__(self):

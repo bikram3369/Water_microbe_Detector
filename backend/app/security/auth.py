@@ -4,8 +4,8 @@ from typing import Optional, Dict, Any
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from passlib.context import CryptContext
-from backend.app.config.settings import settings
-from backend.app.schemas.user import UserResponse
+from app.config.settings import settings
+from app.schemas.user import UserResponse
 
 # Password Hashing context
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")

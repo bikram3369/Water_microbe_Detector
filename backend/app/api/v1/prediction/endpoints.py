@@ -1,7 +1,7 @@
 import sys
 import os
 from fastapi import APIRouter, Depends
-from backend.app.schemas.prediction import PredictionRequest, PredictionResponse
+from app.schemas.prediction import PredictionRequest, PredictionResponse
 
 # Insert root path to PYTHONPATH to allow importing the ml module if running locally
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))

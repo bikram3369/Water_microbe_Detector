@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from datetime import timedelta
-from backend.app.schemas.auth import LoginRequest, TokenResponse
-from backend.app.schemas.user import UserRegister, UserResponse
-from backend.app.security.auth import get_password_hash, verify_password, create_access_token
-from backend.app.services.database import BaseDatabase, get_db
+from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.user import UserRegister, UserResponse
+from app.security.auth import get_password_hash, verify_password, create_access_token
+from app.services.database import BaseDatabase, get_db
 from datetime import datetime
 
 router = APIRouter()

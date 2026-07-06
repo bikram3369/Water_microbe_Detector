@@ -1,14 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from backend.app.config.settings import settings
-from backend.app.services.database import db
-from backend.app.api.v1.auth.endpoints import router as auth_router
-from backend.app.api.v1.sensor.endpoints import router as sensor_router
-from backend.app.api.v1.prediction.endpoints import router as prediction_router
-from backend.app.api.v1.reports.endpoints import router as reports_router
-from backend.app.api.v1.alerts.endpoints import router as alerts_router
-from backend.app.api.v1.users.endpoints import router as users_router
+from app.config.settings import settings
+from app.services.database import db
+from app.api.v1.auth.endpoints import router as auth_router
+from app.api.v1.sensor.endpoints import router as sensor_router
+from app.api.v1.prediction.endpoints import router as prediction_router
+from app.api.v1.reports.endpoints import router as reports_router
+from app.api.v1.alerts.endpoints import router as alerts_router
+from app.api.v1.users.endpoints import router as users_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

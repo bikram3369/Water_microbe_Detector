@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, status, Query
 from typing import List
 from datetime import datetime, timedelta
-from backend.app.schemas.sensor import SensorTelemetryUpload, SensorTelemetryResponse
-from backend.app.services.database import BaseDatabase, get_db
+from app.schemas.sensor import SensorTelemetryUpload, SensorTelemetryResponse
+from app.services.database import BaseDatabase, get_db
 
 router = APIRouter()
 

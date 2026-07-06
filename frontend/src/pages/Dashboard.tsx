@@ -1,117 +1,149 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { ShieldAlert, RefreshCw } from 'lucide-react';
 import PageWrapper from '../layout/PageWrapper';
-import SensorCard from '../components/SensorCard';
-import ChartCard from '../components/ChartCard';
-import QualityGauge from '../components/QualityGauge';
-import AlertCard from '../components/AlertCard';
-import RecommendationCard from '../components/RecommendationCard';
-import HealthRiskCard from '../components/HealthRiskCard';
-import { Droplet, ShieldAlert, Thermometer, Wind } from 'lucide-react';
+
+// Import refactored dashboard sub-components
+import DashboardHeader from '../components/dashboard/DashboardHeader';
+import StatisticsGrid from '../components/dashboard/StatisticsGrid';
+import WaterQualityGauge from '../components/dashboard/WaterQualityGauge';
+import PredictionCard from '../components/dashboard/PredictionCard';
+import RecommendationPanel from '../components/dashboard/RecommendationPanel';
+import HealthRiskPanel from '../components/dashboard/HealthRiskPanel';
+import LiveCharts from '../components/dashboard/LiveCharts';
+import AlertsPanel from '../components/dashboard/AlertsPanel';
+import SystemStatusPanel from '../components/dashboard/SystemStatusPanel';
+import ActivityTimeline from '../components/dashboard/ActivityTimeline';
+
+import { useSensorContext } from '../contexts/SensorContext';
+import { dashboardService } from '../services/dashboardService';
+import { SensorReading } from '../types/sensor';
 
 export const Dashboard: React.FC = () => {
-  const chartLabels = ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
-  const chartData = [7.2, 7.3, 6.9, 7.1, 7.4, 7.2];
+  const { sensorProvider, predictionProvider, alertProvider, systemProvider, mode } = useSensorContext();
+  const previousReadingRef = useRef<SensorReading | undefined>(undefined);
 
-  const mockHazards = [
-    { name: 'Coliform Bacteria', level: 'high' as const, implication: 'Potential fecal contamination. High risk of gastrointestinal infection.' },
-    { name: 'Chemical Solutes', level: 'moderate' as const, implication: 'Mildly elevated trace minerals detected. Unfit for prolonged ingestion.' },
-  ];
+  // React Query to retrieve data with auto-refresh every 3 seconds
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    queryKey: ['dashboardData'],
+    queryFn: () => dashboardService.getDashboardData(sensorProvider, predictionProvider, alertProvider, systemProvider),
+    refetchInterval: 3000,
+    refetchOnWindowFocus: true
+  });
 
-  const mockRecommendationActions = [
-    { id: '1', task: 'Initiate Carbon Filtration', description: 'Run sample volume through multi-stage activated carbon filters to absorb suspended solids.' },
-    { id: '2', task: 'Chlorination Dosage', description: 'Introduce 0.2mg/L chlorine treatment to neutralize active bacterial pathogens.' }
-  ];
+  // Accumulate previous reading for trend analysis
+  useEffect(() => {
+    if (data?.sensors) {
+      previousReadingRef.current = data.sensors;
+    }
+  }, [data?.sensors?.timestamp]);
+
+  if (isLoading) {
+    return (
+      <PageWrapper>
+        <div className="flex h-[80vh] flex-col items-center justify-center gap-4">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: 'linear' }}
+            className="h-12 w-12 rounded-full border-4 border-slate-200 border-t-brand-500"
+          />
+          <p className="text-sm font-semibold text-slate-500 animate-pulse">
+            Connecting to active telemetry providers...
+          </p>
+        </div>
+      </PageWrapper>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <PageWrapper>
+        <div className="flex h-[80vh] flex-col items-center justify-center gap-6 px-4 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-500 dark:bg-rose-950/20">
+            <ShieldAlert className="h-8 w-8" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-800 dark:text-white">Telemetry Disconnected</h2>
+            <p className="mt-2 max-w-sm text-sm text-slate-550 dark:text-slate-400">
+              Could not resolve metrics from telemetry providers. Confirm backend service status.
+            </p>
+          </div>
+          <button
+            onClick={() => refetch()}
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-brand-500/20 hover:bg-brand-650 transition-all"
+          >
+            <RefreshCw className="h-4 w-4" /> Try Reconnecting
+          </button>
+        </div>
+      </PageWrapper>
+    );
+  }
+
+  const { sensors, history, prediction, alerts, systemStatus } = data;
+
+  const lastUpdated = new Date(sensors.timestamp).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
 
   return (
     <PageWrapper>
       <div className="flex flex-col gap-6">
-        {/* Header Grid */}
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-800 dark:text-white sm:text-3xl">
-              Water Quality Dashboard
-            </h1>
-            <p className="text-sm font-semibold text-slate-400">
-              Live telemetry tracking and AI purification diagnosis
-            </p>
-          </div>
-          <span className="self-start rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900">
-            System Online: 1 Node Active
-          </span>
-        </div>
+        {/* Header */}
+        <DashboardHeader
+          isFetching={isFetching}
+          lastUpdated={lastUpdated}
+          onRefresh={() => refetch()}
+        />
 
-        {/* Core Sensor Metrics Grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <SensorCard
-            title="pH Index"
-            value={7.24}
-            unit="pH"
-            status="safe"
-            trend="stable"
-            icon={Droplet}
-          />
-          <SensorCard
-            title="Solids (TDS)"
-            value={180.5}
-            unit="ppm"
-            status="safe"
-            trend="down"
-            icon={Wind}
-          />
-          <SensorCard
-            title="Temperature"
-            value={24.2}
-            unit="°C"
-            status="safe"
-            trend="up"
-            icon={Thermometer}
-          />
-          <SensorCard
-            title="Turbidity"
-            value={1.15}
-            unit="NTU"
-            status="safe"
-            trend="stable"
-            icon={ShieldAlert}
-          />
-        </div>
+        {/* Statistics cards */}
+        <StatisticsGrid
+          reading={sensors}
+          previousReading={previousReadingRef.current}
+        />
 
-        {/* Analytics & Gauge Grid */}
+        {/* Main Grid Section */}
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <ChartCard
-              title="pH History Profile"
-              labels={chartLabels}
-              dataPoints={chartData}
-              labelName="pH level"
+          {/* Left Columns (Charts and alarms) */}
+          <div className="lg:col-span-2 flex flex-col gap-6">
+            <LiveCharts
+              latestReading={sensors}
+              initialHistory={history}
+            />
+            <AlertsPanel
+              alerts={alerts}
             />
           </div>
-          <QualityGauge score={88} verdict="Excellent" />
-        </div>
 
-        {/* Alerts, Hazards & Treatment Grid */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <div className="flex flex-col gap-4">
-            <h3 className="text-base font-bold text-slate-800 dark:text-white">Active Alerts</h3>
-            <AlertCard
-              message="Turbidity threshold notice"
-              severity="warning"
-              timestamp="2 hours ago"
-              parameter="Turbidity"
-              value={5.4}
-              limit="<= 5.0 NTU"
+          {/* Right Column (Overview, ML, and diagnostics) */}
+          <div className="flex flex-col gap-6">
+            <WaterQualityGauge
+              score={prediction.water_quality_index}
+              verdict={prediction.water_quality}
             />
-          </div>
-          <div className="flex flex-col gap-4">
-            <h3 className="text-base font-bold text-slate-800 dark:text-white">Pathogenic Hazards</h3>
-            <HealthRiskCard hazards={mockHazards} overallRiskLevel="moderate" />
-          </div>
-          <div className="flex flex-col gap-4 md:col-span-2 lg:col-span-1">
-            <h3 className="text-base font-bold text-slate-800 dark:text-white">Filtration Actions</h3>
-            <RecommendationCard
-              category="Bacterial & Solutes Neutralization"
-              actions={mockRecommendationActions}
-              urgency="high"
+            
+            <PredictionCard
+              prediction={prediction}
+            />
+
+            <SystemStatusPanel
+              status={systemStatus}
+              mode={mode}
+            />
+
+            <ActivityTimeline
+              reading={sensors}
+              prediction={prediction}
+            />
+
+            <HealthRiskPanel
+              prediction={prediction}
+            />
+
+            <RecommendationPanel
+              prediction={prediction}
             />
           </div>
         </div>
@@ -119,4 +151,5 @@ export const Dashboard: React.FC = () => {
     </PageWrapper>
   );
 };
+
 export default Dashboard;
