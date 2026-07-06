@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:6.0
+    container_name: pathowatch_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - pathowatch_network
+    environment:
+      - MONGO_INITDB_DATABASE=pathowatch_db
+
+  # FastAPI Backend Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pathowatch_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./ml/saved_models:/ml/saved_models
+    environment:
+      - ENV=development
+      - ACTIVE_DATABASE_PROVIDER=mongodb
+      - MONGODB_URI=mongodb://mongodb:27017
+      - MONGODB_DB_NAME=pathowatch_db
+    depends_on:
+      - mongodb
+    networks:
+      - pathowatch_network
+
+  # React Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pathowatch_frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+    depends_on:
+      - backend
+    networks:
+      - pathowatch_network
+
+volumes:
+  mongodb_data:
+
+networks:
+  pathowatch_network:
+    driver: bridge

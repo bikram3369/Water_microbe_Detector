@@ -1,0 +1,95 @@
+# Dependencies
+node_modules/
+/jspm_packages/
+.npm
+.eslintcache
+
+# Build outputs
+/dist/
+/build/
+/out/
+*.gem
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+bin/
+var/
+sdist/
+develop-eggs/
+downloads/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Python virtual environment
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.nosexy
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# Environment configurations & secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+firebase-key.json
+
+# IDE / Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Machine Learning Outputs
+ml/datasets/processed/*
+!ml/datasets/processed/.gitkeep
+ml/saved_models/*
+!ml/saved_models/.gitkeep
+ml/models/*
+!ml/models/.gitkeep
+
+ml/saved_models/*
+!ml/saved_models/.gitkeep
+!ml/saved_models/water_quality_model.joblib
+!ml/saved_models/label_encoder.joblib
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
