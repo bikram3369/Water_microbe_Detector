@@ -8,4 +8,5 @@ export interface TelemetryAlert {
   message: string;
   timestamp: string;
   is_resolved: boolean;
+  is_synthetic?: boolean;
 }

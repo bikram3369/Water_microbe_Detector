@@ -46,7 +46,7 @@ PathoWatch/ (Root)
 │   ├── predict.py                         # Inference class
 │   ├── train.py                           # Binary RF placeholder (original)
 │   ├── datasets/
-│   │   └── water_quality_dataset.csv      # Generated 5,000 balanced samples
+│   │   └── water_quality_dataset.csv      # Generated 50,000 balanced samples
 │   └── evaluation/                        # Visual graphs and statistics reports
 │       ├── feature_distributions.png      # Sensor value histograms
 │       ├── correlation_matrix.png         # Heatmap of parameters
@@ -131,7 +131,7 @@ To prevent lock-in, the system implements an abstract repository pattern:
 - **`__init__.py`**: Instantiates the selected database dynamically based on `settings.ACTIVE_DATABASE_PROVIDER`.
 
 ### 3.2 Machine Learning Pipeline (`ml/`)
-- **`generate_dataset.py`**: Generates a balanced set of 5,000 samples (1,000 per class) with realistic boundaries for pH, TDS, temperature, and turbidity. It produces custom distribution histograms and parameter correlation matrices.
+- **`generate_dataset.py`**: Generates a balanced set of 50,000 samples (10,000 per class) with realistic boundaries for pH, TDS, temperature, and turbidity. It produces custom distribution histograms and parameter correlation matrices.
 - **`train_model.py`**: Fits a `RandomForestClassifier(n_estimators=200, max_depth=10)` to the dataset.
   - Test set accuracy: **100%**
   - Serializes `water_quality_model.joblib` and `label_encoder.joblib`.

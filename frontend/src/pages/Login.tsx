@@ -1,23 +1,32 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import Input from '../components/Input';
 import Button from '../components/Button';
 import { Droplet } from 'lucide-react';
+import { authService } from '../services/authService';
+import { getApiErrorMessage } from '../services/apiClient';
 
 export const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setTimeout(() => {
-      localStorage.setItem('token', 'mock_jwt_token');
+    setError(null);
+    try {
+      await authService.login({ email, password });
+      navigate('/dashboard', { replace: true });
+    } catch (loginError) {
+      setError(getApiErrorMessage(loginError));
+    } finally {
       setIsLoading(false);
-      navigate('/dashboard');
-    }, 1000);
+    }
   };
 
   return (
@@ -49,13 +58,8 @@ export const Login: React.FC = () => {
             required
           />
           
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <label className="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" className="rounded border-slate-300 text-brand-500 focus:ring-brand-500" />
-              Remember me
-            </label>
-            <a href="#" className="text-brand-500 hover:underline">Forgot password?</a>
-          </div>
+          {notice && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{notice}</p>}
+          {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
 
           <Button type="submit" isLoading={isLoading} className="w-full mt-2">
             Sign In

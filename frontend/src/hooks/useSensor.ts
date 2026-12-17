@@ -51,11 +51,11 @@ export function usePrediction(reading?: SensorReading) {
  * Custom hook to retrieve active threshold alerts.
  */
 export function useAlerts(sensorId: string = 'esp32_device_001') {
-  const { alertProvider } = useSensorContext();
+  const { alertProvider, mode } = useSensorContext();
 
   const alertsQuery = useQuery({
     queryKey: ['alerts', sensorId],
-    queryFn: () => alertProvider.getAlerts(sensorId),
+    queryFn: () => alertProvider.getAlerts(sensorId, mode === 'demo'),
     refetchInterval: 3000
   });
 

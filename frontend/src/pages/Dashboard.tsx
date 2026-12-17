@@ -26,8 +26,15 @@ export const Dashboard: React.FC = () => {
 
   // React Query to retrieve data with auto-refresh every 3 seconds
   const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ['dashboardData'],
-    queryFn: () => dashboardService.getDashboardData(sensorProvider, predictionProvider, alertProvider, systemProvider),
+    queryKey: ['dashboardData', mode],
+    queryFn: () => dashboardService.getDashboardData(
+      sensorProvider,
+      predictionProvider,
+      alertProvider,
+      systemProvider,
+      mode === 'demo' ? 'synthetic-demo-001' : 'esp32_device_001',
+      mode === 'demo'
+    ),
     refetchInterval: 3000,
     refetchOnWindowFocus: true
   });
@@ -91,6 +98,17 @@ export const Dashboard: React.FC = () => {
   return (
     <PageWrapper>
       <div className="flex flex-col gap-6">
+        {mode !== 'live' && (
+          <div role="status" className={`rounded-xl border px-4 py-3 text-center text-xs font-black tracking-wide ${
+            mode === 'demo'
+              ? 'border-amber-300 bg-amber-100 text-amber-900'
+              : 'border-slate-300 bg-slate-100 text-slate-700'
+          }`}>
+            {mode === 'demo'
+              ? 'DEMO DATA — SYNTHETIC — NOT REAL SENSOR MEASUREMENTS'
+              : 'SIMULATION MODE — GENERATED VALUES — NOT REAL SENSOR MEASUREMENTS'}
+          </div>
+        )}
         {/* Header */}
         <DashboardHeader
           isFetching={isFetching}
@@ -109,6 +127,7 @@ export const Dashboard: React.FC = () => {
           {/* Left Columns (Charts and alarms) */}
           <div className="lg:col-span-2 flex flex-col gap-6">
             <LiveCharts
+              key={`${mode}:${sensors.sensor_id}`}
               latestReading={sensors}
               initialHistory={history}
             />

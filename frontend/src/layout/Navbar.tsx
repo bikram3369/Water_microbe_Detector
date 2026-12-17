@@ -1,7 +1,9 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { Sun, Moon, Bell, Menu, User } from 'lucide-react';
+import { Sun, Moon, Bell, Menu, User, LogOut } from 'lucide-react';
+import { authService } from '../services/authService';
+import { getApiErrorMessage } from '../services/apiClient';
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -9,6 +11,19 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   const { theme, toggleTheme } = useTheme();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    setLogoutError(null);
+    try {
+      await authService.logout();
+    } catch (error) {
+      setLogoutError(getApiErrorMessage(error));
+    } finally {
+      navigate('/login', { replace: true });
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/80 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80 sm:px-6">
@@ -57,6 +72,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
           </div>
           <span className="hidden text-sm font-medium sm:block">Operator</span>
         </Link>
+        <button
+          onClick={() => void handleLogout()}
+          className="rounded-full p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/30"
+          aria-label="Sign out"
+          title={logoutError || 'Sign out'}
+        >
+          <LogOut className="h-5 w-5" />
+        </button>
       </div>
     </header>
   );

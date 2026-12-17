@@ -183,7 +183,7 @@ export const Home: React.FC = () => {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
               </span>
-              ESP32 Telemetry & ML Active
+              Synthetic Demo Data · ML Prototype
             </motion.div>
 
             {/* Main title */}
@@ -202,7 +202,7 @@ export const Home: React.FC = () => {
               variants={itemVariants} 
               className="mx-auto mt-6 max-w-2xl text-lg text-slate-500 dark:text-slate-400 leading-relaxed"
             >
-              Real-time analytics and predictive water hygiene metrics. PathoWatch AI leverages IoT probes and Random Forest Classifier models to safeguard drinking water.
+              Explore simulated sensor readings, synthetic demo telemetry, and backend model predictions. Hardware calibration and field validation are not yet complete.
             </motion.p>
 
             {/* CTAs */}
@@ -393,17 +393,17 @@ export const Home: React.FC = () => {
               <div className="pt-2 min-h-[140px] text-sm text-slate-500 dark:text-slate-450 leading-relaxed">
                 {activeTab === 'overview' && (
                   <p>
-                    An **ESP32 microcontroller** is connected to analog probes (pH, TDS, Turbidity) and a digital temperature sensor (DS18B20). The board runs C++ code to connect to local Wi-Fi networks, read continuous analog inputs, and push formatted JSON telemetry packages to the backend API every 15 seconds.
+                    The ESP32 firmware is a prototype for sending JSON telemetry. Its current analog conversions and temperature value are placeholders; sensor-specific calibration and hardware testing are still required.
                   </p>
                 )}
                 {activeTab === 'tech' && (
                   <p>
-                    The prediction pipeline fits a **Random Forest Classifier** model using Scikit-learn. Trained on a balanced set of 5,000 synthetic parameters mapped to WHO threshold boundaries, the model serializes to a joblib file and loads into memory during backend application startup.
+                    The **Random Forest Classifier** is trained on 50,000 balanced synthetic samples. The reported 100% holdout accuracy is on synthetic data only and does not demonstrate real-world performance.
                   </p>
                 )}
                 {activeTab === 'standards' && (
                   <p>
-                    We check values against standard drinking boundaries defined by the **Bureau of Indian Standards (BIS)** and the **World Health Organization (WHO)**. Water Quality Indices are mapped to quality status categories (*Excellent, Good, Moderate, Poor, and Dangerous*).
+                    The model predicts one of five quality classes from sensor parameters. The backend calculates WQI separately; quality classes are not mapped from WQI score bands. This prototype is not a substitute for certified water testing.
                   </p>
                 )}
               </div>
@@ -424,7 +424,7 @@ export const Home: React.FC = () => {
                   <Brain className="h-5 w-5" />
                 </div>
                 <h4 className="font-bold dark:text-white">Random Forest Classifier</h4>
-                <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">Trained on 5,000 samples, 100% test accuracy.</p>
+                <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">50,000 synthetic samples; 100% on synthetic holdout data only.</p>
               </div>
 
               <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-850 p-6 rounded-2xl shadow-sm">
@@ -460,7 +460,7 @@ export const Home: React.FC = () => {
                 <span className="text-lg font-black text-white">PathoWatch AI</span>
               </div>
               <p className="text-xs leading-relaxed text-slate-400 dark:text-slate-500">
-                Open-source smart water safety system mapping environmental values in real-time.
+                Water-quality monitoring prototype with simulated readings, synthetic demo data, and backend model predictions.
               </p>
             </div>
 

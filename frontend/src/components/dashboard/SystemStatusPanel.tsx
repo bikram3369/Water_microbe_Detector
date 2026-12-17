@@ -1,10 +1,11 @@
 import React from 'react';
+import { SensorMode } from '../../types/sensor';
 import { Server, Cpu, Database, Brain, Wifi, Layers, CheckCircle, XCircle } from 'lucide-react';
 import { SystemStatus } from '../../types/system';
 
 interface SystemStatusPanelProps {
   status: SystemStatus;
-  mode: 'simulation' | 'live' | 'replay';
+  mode: SensorMode;
 }
 
 export const SystemStatusPanel: React.FC<SystemStatusPanelProps> = ({ status, mode }) => {

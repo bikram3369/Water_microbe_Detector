@@ -12,6 +12,7 @@ class AlertResponse(BaseModel):
     message: str
     timestamp: datetime
     is_resolved: bool = False
+    is_synthetic: bool = False
 
     class Config:
         from_attributes = True

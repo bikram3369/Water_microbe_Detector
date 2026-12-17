@@ -1,4 +1,6 @@
 export interface PredictionResult {
+  prediction_id?: string;
+  sensor_id?: string;
   water_quality: string; // "Excellent" | "Good" | "Moderate" | "Poor" | "Dangerous"
   confidence: number;
   water_quality_index: number;
@@ -8,4 +10,5 @@ export interface PredictionResult {
   recommendations: string[];
   timestamp: string;
   modelVersion: string;
+  is_synthetic?: boolean;
 }

@@ -1,35 +1,75 @@
-import axios from 'axios';
 import { SensorProvider } from './SensorProvider';
 import { SensorReading } from '../types/sensor';
+import { apiClient } from '../services/apiClient';
 
-const API_BASE = 'http://localhost:8000';
+interface SensorApiReading {
+  id: string;
+  ph: number;
+  tds: number;
+  temperature: number;
+  turbidity: number;
+  sensorId?: string;
+  sensor_id?: string;
+  timestamp: string;
+  isSynthetic?: boolean;
+  water_quality?: string;
+  qualityClass?: string;
+  confidence?: number;
+  wqi?: number;
+  status?: string;
+  reasons?: string[];
+  risks?: string[];
+  recommendations?: string[];
+}
+
+interface SensorHistoryApiResponse {
+  items: SensorApiReading[];
+}
 
 export class ApiSensorProvider implements SensorProvider {
-  async getLatestReading(sensorId: string = 'esp32_device_001'): Promise<SensorReading> {
-    const response = await axios.get(`${API_BASE}/api/v1/sensor/latest?sensor_id=${sensorId}`);
+  constructor(private readonly isSynthetic = false) {}
+
+  private get basePath(): string {
+    return this.isSynthetic ? '/api/v1/sensor/synthetic' : '/api/v1/sensor';
+  }
+
+  private mapReading(item: SensorApiReading, fallbackSensorId: string): SensorReading {
     return {
-      ph: response.data.ph,
-      tds: response.data.tds,
-      temperature: response.data.temperature,
-      turbidity: response.data.turbidity,
-      sensor_id: response.data.sensor_id || sensorId,
-      timestamp: response.data.timestamp || new Date().toISOString()
+      id: item.id,
+      ph: item.ph,
+      tds: item.tds,
+      temperature: item.temperature,
+      turbidity: item.turbidity,
+      sensor_id: item.sensorId || item.sensor_id || fallbackSensorId,
+      timestamp: item.timestamp,
+      is_synthetic: item.isSynthetic ?? this.isSynthetic,
+      water_quality: item.water_quality,
+      quality_class: item.qualityClass,
+      water_quality_index: item.wqi,
+      confidence: item.confidence,
+      status: item.status,
+      reasons: item.reasons,
+      possible_health_risks: item.risks,
+      recommendations: item.recommendations
     };
   }
 
-  async getHistoricalReadings(sensorId: string = 'esp32_device_001', limit: number = 10): Promise<SensorReading[]> {
-    const response = await axios.get(`${API_BASE}/api/v1/sensor/history?sensor_id=${sensorId}&limit=${limit}`);
-    if (Array.isArray(response.data)) {
-      return response.data.map((item: any) => ({
-        ph: item.ph,
-        tds: item.tds,
-        temperature: item.temperature,
-        turbidity: item.turbidity,
-        sensor_id: item.sensor_id || sensorId,
-        timestamp: item.timestamp || new Date().toISOString()
-      }));
+  async getLatestReading(sensorId = 'esp32_device_001'): Promise<SensorReading> {
+    const response = await apiClient.get<SensorApiReading>(`${this.basePath}/latest`, {
+      params: { sensorId }
+    });
+    return this.mapReading(response.data, sensorId);
+  }
+
+  async getHistoricalReadings(sensorId = 'esp32_device_001', limit = 10): Promise<SensorReading[]> {
+    const response = await apiClient.get<SensorHistoryApiResponse>(`${this.basePath}/history`, {
+      params: { sensorId, page: 1, limit }
+    });
+    if (!Array.isArray(response.data.items)) {
+      throw new Error('The backend returned an invalid telemetry history response.');
     }
-    return [];
+    return response.data.items.map((item) => this.mapReading(item, sensorId));
   }
 }
+
 export default ApiSensorProvider;

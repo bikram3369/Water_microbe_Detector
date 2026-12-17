@@ -10,7 +10,10 @@ import datetime
 import joblib
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import LabelEncoder
@@ -52,6 +55,13 @@ def load_and_validate_data(csv_path: str) -> pd.DataFrame:
 
 def generate_evaluation_plots(y_true, y_pred, classes, model, feature_names):
     """Generates and saves diagnostic plots: confusion matrix and feature importance."""
+    importances = model.feature_importances_
+    indices = np.argsort(importances)[::-1]
+
+    if plt is None:
+        print("\nSkipping confusion matrix and feature importance plots (matplotlib not installed).")
+        return [feature_names[i] for i in indices], importances[indices]
+
     # 1. Confusion Matrix
     cm = confusion_matrix(y_true, y_pred)
     fig, ax = plt.subplots(figsize=(7, 6))
@@ -81,9 +91,6 @@ def generate_evaluation_plots(y_true, y_pred, classes, model, feature_names):
     print(f"Confusion matrix plot saved to: {cm_path}")
 
     # 2. Feature Importance
-    importances = model.feature_importances_
-    indices = np.argsort(importances)[::-1]
-    
     plt.figure(figsize=(7, 5))
     plt.bar(range(len(feature_names)), importances[indices], color="#0e91eb", edgecolor="black", align="center", alpha=0.8)
     plt.xticks(range(len(feature_names)), [feature_names[i].upper() for i in indices], fontweight="bold")

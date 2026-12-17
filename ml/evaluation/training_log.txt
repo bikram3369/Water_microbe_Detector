@@ -1,9 +1,9 @@
 PathoWatch AI Model Training Log
 ===============================
-Timestamp: 2026-07-06 22:00:52
-Duration: 1.14 seconds
-Training Samples: 4000
-Testing Samples:  1000
+Timestamp: 2026-12-12 23:26:08
+Duration: 8.96 seconds
+Training Samples: 40000
+Testing Samples:  10000
 Model Configuration:
   - Algorithm: RandomForestClassifier
   - n_estimators: 200

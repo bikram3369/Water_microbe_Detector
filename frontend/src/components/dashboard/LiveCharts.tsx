@@ -9,34 +9,37 @@ interface LiveChartsProps {
   initialHistory: SensorReading[];
 }
 
+const mergeReadings = (readings: SensorReading[], latestReading: SensorReading): SensorReading[] => {
+  const readingsByTimestamp = new Map<number, SensorReading>();
+
+  for (const reading of readings) {
+    const timestamp = Date.parse(reading.timestamp);
+    if (Number.isFinite(timestamp)) {
+      readingsByTimestamp.set(timestamp, reading);
+    }
+  }
+
+  const latestTimestamp = Date.parse(latestReading.timestamp);
+  if (Number.isFinite(latestTimestamp)) {
+    readingsByTimestamp.set(latestTimestamp, latestReading);
+  }
+
+  return [...readingsByTimestamp.entries()]
+    .sort(([timestampA], [timestampB]) => timestampA - timestampB)
+    .map(([, reading]) => reading)
+    .slice(-50);
+};
+
 export const LiveCharts: React.FC<LiveChartsProps> = ({ latestReading, initialHistory }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'ph' | 'tds' | 'temp' | 'turb'>('all');
   const [rollingBuffer, setRollingBuffer] = useState<SensorReading[]>([]);
 
-  // Initialize buffer with history, then append latest readings on updates
+  // Seed the rolling buffer once, then merge each new sample in timestamp order.
   useEffect(() => {
-    if (rollingBuffer.length === 0 && initialHistory.length > 0) {
-      // Load initial history in chronological order (oldest to newest)
-      setRollingBuffer([...initialHistory].reverse());
-    }
-  }, [initialHistory]);
-
-  useEffect(() => {
-    if (latestReading) {
-      setRollingBuffer(prev => {
-        // Prevent duplicate timestamps
-        if (prev.length > 0 && prev[prev.length - 1].timestamp === latestReading.timestamp) {
-          return prev;
-        }
-        const updated = [...prev, latestReading];
-        // Limit rolling history buffer to last 50 samples
-        if (updated.length > 50) {
-          return updated.slice(updated.length - 50);
-        }
-        return updated;
-      });
-    }
-  }, [latestReading]);
+    setRollingBuffer((current) =>
+      mergeReadings(current.length > 0 ? current : initialHistory, latestReading)
+    );
+  }, [initialHistory, latestReading]);
 
   // Construct label timelines and data arrays
   const chartLabels = rollingBuffer.map(item => {

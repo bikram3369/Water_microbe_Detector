@@ -3,21 +3,32 @@ import { useNavigate, Link } from 'react-router-dom';
 import Input from '../components/Input';
 import Button from '../components/Button';
 import { Droplet } from 'lucide-react';
+import { authService } from '../services/authService';
+import { getApiErrorMessage } from '../services/apiClient';
 
 export const Register: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setTimeout(() => {
+    setError(null);
+    try {
+      await authService.register({ name, email, password });
+      navigate('/login', {
+        replace: true,
+        state: { notice: 'Account created. Sign in with your new credentials.' }
+      });
+    } catch (registrationError) {
+      setError(getApiErrorMessage(registrationError));
+    } finally {
       setIsLoading(false);
-      navigate('/login');
-    }, 1000);
+    }
   };
 
   return (
@@ -54,8 +65,13 @@ export const Register: React.FC = () => {
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            maxLength={100}
+            autoComplete="new-password"
             required
           />
+
+          {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
 
           <Button type="submit" isLoading={isLoading} className="w-full mt-2">
             Create Profile

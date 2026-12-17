@@ -13,7 +13,13 @@ const char* ssid = "YOUR_WIFI_SSID";
 const char* password = "YOUR_WIFI_PASSWORD";
 
 // Server API Endpoint
-const char* serverEndpoint = "http://your-backend-ip:8000/api/v1/sensor/upload";
+// Use http://<computer-LAN-IP>:8000, not localhost or 127.0.0.1.
+// Keep http:// for this local setup; HTTPS requires a valid certificate and https.begin().
+const char* serverEndpoint = "http://10.190.172.67:8000/api/v1/sensor/upload";
+
+// Set this to the same value as SENSOR_API_KEY in backend/.env when device auth is enabled.
+// Leave empty when SENSOR_API_KEY is empty in development.
+const char* sensorApiKey = "";
 
 // Pin Configurations
 const int PH_PIN = 34;
@@ -31,14 +37,21 @@ void setup() {
   // Connect to Wi-Fi
   WiFi.begin(ssid, password);
   Serial.print("Connecting to WiFi");
-  while (WiFi.status() != WL_CONNECTED) {
+  unsigned long wifiStart = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 30000) {
     delay(500);
     Serial.print(".");
   }
   Serial.println("");
-  Serial.println("WiFi connected!");
-  Serial.print("IP Address: ");
-  Serial.println(WiFi.localIP());
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("WiFi connected!");
+    Serial.print("IP Address: ");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println("WiFi connection failed.");
+    Serial.print("SSID: ");
+    Serial.println(ssid);
+  }
 }
 
 void loop() {
@@ -68,6 +81,9 @@ void loop() {
       HTTPClient http;
       http.begin(serverEndpoint);
       http.addHeader("Content-Type", "application/json");
+      if (strlen(sensorApiKey) > 0) {
+        http.addHeader("X-Sensor-API-Key", sensorApiKey);
+      }
 
       // Dynamic JSON allocation
       StaticJsonDocument<200> doc;
@@ -92,6 +108,11 @@ void loop() {
       } else {
         Serial.print("Error sending POST: ");
         Serial.println(httpResponseCode);
+        Serial.println("Code -1 means the ESP32 could not connect. Check that:");
+        Serial.println("1. The server URL starts with http:// and is reachable by the ESP32.");
+        Serial.println("2. 10.190.172.67 is the computer's current LAN IP.");
+        Serial.println("3. ESP32 and computer are on the same Wi-Fi network.");
+        Serial.println("4. Docker backend is running and port 8000 is reachable.");
       }
       
       http.end();

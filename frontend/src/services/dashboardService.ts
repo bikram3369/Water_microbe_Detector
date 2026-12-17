@@ -14,12 +14,13 @@ export const dashboardService = {
     predictionProvider: PredictionProvider,
     alertProvider: AlertProvider,
     systemProvider: SystemProvider,
-    sensorId: string = 'esp32_device_001'
+    sensorId: string = 'esp32_device_001',
+    isSynthetic: boolean = false
   ): Promise<DashboardPayload> {
     const sensors = await sensorProvider.getLatestReading(sensorId);
     const history = await sensorProvider.getHistoricalReadings(sensorId, 10);
     const prediction = await predictionProvider.getPrediction(sensors);
-    const alerts = await alertProvider.getAlerts(sensorId);
+    const alerts = await alertProvider.getAlerts(sensorId, isSynthetic);
     const systemStatus = await systemProvider.getSystemStatus();
 
     return {

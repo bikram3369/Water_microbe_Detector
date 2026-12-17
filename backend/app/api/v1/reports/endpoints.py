@@ -1,47 +1,27 @@
-from fastapi import APIRouter, Depends
+import logging
 from typing import List
-from datetime import datetime, timedelta
-from app.schemas.report import ReportResponse
-from app.services.database import BaseDatabase, get_db
 
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.schemas.report import ReportResponse
+from app.schemas.user import UserResponse
+from app.security.auth import get_current_user
+from app.services.database import BaseDatabase, DatabaseUnavailableError, get_db
+
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
+
 @router.get("/", response_model=List[ReportResponse])
-async def get_reports(db: BaseDatabase = Depends(get_db)):
-    """
-    Returns generated analytical reports for water quality.
-    """
-    now = datetime.utcnow()
-    # Mock data for reports
-    return [
-        ReportResponse(
-            id="report_001",
-            title="Weekly Water Safety Audit - Zone A",
-            generated_at=now,
-            start_date=now - timedelta(days=7),
-            end_date=now,
-            avg_ph=7.3,
-            avg_tds=195.4,
-            avg_temperature=22.8,
-            avg_turbidity=1.2,
-            total_samples=672,
-            critical_alerts_count=1,
-            summary_verdict="Good",
-            pdf_download_url="http://localhost:8000/static/reports/audit_001.pdf"
-        ),
-        ReportResponse(
-            id="report_002",
-            title="Monthly Calibration & Analytics Audit",
-            generated_at=now - timedelta(days=30),
-            start_date=now - timedelta(days=30),
-            end_date=now - timedelta(days=1),
-            avg_ph=6.4,
-            avg_tds=420.0,
-            avg_temperature=24.1,
-            avg_turbidity=4.8,
-            total_samples=2880,
-            critical_alerts_count=14,
-            summary_verdict="Moderate",
-            pdf_download_url="http://localhost:8000/static/reports/audit_002.pdf"
-        )
-    ]
+async def get_reports(
+    db: BaseDatabase = Depends(get_db),
+    _: UserResponse = Depends(get_current_user),
+):
+    try:
+        return await db.find_many("reports", {}, limit=100, sort=[("generated_at", -1)])
+    except DatabaseUnavailableError as exc:
+        logger.exception("Could not retrieve reports.")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Report storage is unavailable.",
+        ) from exc

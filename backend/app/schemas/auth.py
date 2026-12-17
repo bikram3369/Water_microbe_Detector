@@ -1,11 +1,12 @@
 from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
+from app.schemas.user import UserResponse
 
 class LoginRequest(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(..., min_length=1, max_length=100)
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    refresh_token: Optional[str] = None
+    expires_in: int
+    user: UserResponse

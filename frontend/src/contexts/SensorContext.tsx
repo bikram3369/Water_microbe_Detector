@@ -1,4 +1,5 @@
 import React, { createContext, useContext, ReactNode } from 'react';
+import { SensorMode } from '../types/sensor';
 import { SensorProvider } from '../providers/SensorProvider';
 import { PredictionProvider } from '../providers/PredictionProvider';
 import { AlertProvider } from '../providers/AlertProvider';
@@ -19,7 +20,7 @@ interface SensorContextType {
   predictionProvider: PredictionProvider;
   alertProvider: AlertProvider;
   systemProvider: SystemProvider;
-  mode: 'simulation' | 'live' | 'replay';
+  mode: SensorMode;
 }
 
 const SensorContext = createContext<SensorContextType | undefined>(undefined);
@@ -29,17 +30,19 @@ interface SensorProviderProps {
 }
 
 export const SensorContextProvider: React.FC<SensorProviderProps> = ({ children }) => {
-  // Parse mode configuration from environment variables
-  const rawMode = (import.meta.env.VITE_SENSOR_MODE || 'simulation').toLowerCase();
-  const mode = (rawMode === 'live' ? 'live' : rawMode === 'replay' ? 'replay' : 'simulation') as 'simulation' | 'live' | 'replay';
+  // Parse mode configuration from environment variables or localStorage fallback
+  const rawMode = (localStorage.getItem('pathowatch_sensor_mode') || import.meta.env.VITE_SENSOR_MODE || 'simulation').toLowerCase();
+  const mode: SensorMode = rawMode === 'live' || rawMode === 'demo' || rawMode === 'replay'
+    ? rawMode
+    : 'simulation';
 
   let sensorProvider: SensorProvider;
   let predictionProvider: PredictionProvider;
   let alertProvider: AlertProvider;
   let systemProvider: SystemProvider;
 
-  if (mode === 'live') {
-    sensorProvider = new ApiSensorProvider();
+  if (mode === 'live' || mode === 'demo') {
+    sensorProvider = new ApiSensorProvider(mode === 'demo');
     predictionProvider = new ApiPredictionProvider();
     alertProvider = new ApiAlertProvider();
     systemProvider = new ApiSystemProvider();

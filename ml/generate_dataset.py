@@ -8,7 +8,10 @@ Author: PathoWatch AI Data Science Team
 import os
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
 
 # Define directories
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -104,7 +107,7 @@ def generate_dangerous(n_samples: int) -> pd.DataFrame:
 
 def main():
     print("Generating synthetic water quality dataset...")
-    samples_per_class = 1000
+    samples_per_class = 10000
     
     # Generate datasets by class
     df_excellent = generate_excellent(samples_per_class)
@@ -138,6 +141,10 @@ def main():
     print(f"Average Temp (°C):   {df['temperature'].mean():.4f}")
     print(f"Average Turbidity:   {df['turbidity'].mean():.4f}")
     print("==================================================")
+
+    if plt is None:
+        print("\nSkipping histogram and correlation plots (matplotlib not installed).")
+        return
 
     # 1. Generate Histograms for Features
     print("\nGenerating feature distribution histograms...")

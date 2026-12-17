@@ -1,5 +1,9 @@
 from app.config.settings import settings
-from app.services.database.base import BaseDatabase
+from app.services.database.base import (
+    BaseDatabase,
+    DatabaseUnavailableError,
+    DuplicateDocumentError,
+)
 
 # Instantiate based on config
 db_provider = settings.ACTIVE_DATABASE_PROVIDER

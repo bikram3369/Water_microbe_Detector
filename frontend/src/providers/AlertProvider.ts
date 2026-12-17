@@ -1,5 +1,5 @@
 import { TelemetryAlert } from '../types/alert';
 
 export interface AlertProvider {
-  getAlerts(sensorId?: string): Promise<TelemetryAlert[]>;
+  getAlerts(sensorId?: string, isSynthetic?: boolean): Promise<TelemetryAlert[]>;
 }
